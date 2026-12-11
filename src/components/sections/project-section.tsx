@@ -1,24 +1,31 @@
 'use client';
 
 import { useState } from 'react';
-import { MarkdownRenderer } from '@/components/ui/markdown-renderer';
 import { ProjectData } from '@/types';
 import { ExternalLink, Github } from 'lucide-react';
-import { Printed } from '@/components/ui/printed';
+import { Bullets, EntryHeader, TagLine } from '@/components/ui/entry';
 
 interface ProjectSectionProps {
   data: ProjectData;
 }
 
 /** Filters shown before the list collapses behind a toggle. */
-const VISIBLE_TAG_COUNT = 12;
+const VISIBLE_TAG_COUNT = 10;
+
+/** The repo-sync script writes the literal string "undefined" for a missing URL. */
+const url = (value?: string) => (value && value !== 'undefined' ? value : '');
+
+const pill = 'rounded-full border px-3 py-1 text-xs transition-colors';
+const pillOn = 'border-foreground bg-foreground text-background';
+const pillOff =
+  'border-border text-muted-foreground hover:border-border-strong hover:text-foreground';
 
 export function ProjectSection({ data }: ProjectSectionProps) {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [showAllTags, setShowAllTags] = useState(false);
 
   // Ordered by how many projects carry each tag, so the useful filters come
-  // first instead of an alphabetical wall of 35 equally-weighted options.
+  // first instead of an alphabetical wall of equally-weighted options.
   const tagCounts = data.items
     .flatMap(item => item.tag.split(', '))
     .map(tag => tag.trim())
@@ -59,125 +66,90 @@ export function ProjectSection({ data }: ProjectSectionProps) {
   const clearFilters = () => setSelectedTags([]);
 
   return (
-    <div className="space-y-8">
-      {/* Section header */}
-      <div>
-        <h2 className="text-xl font-bold text-foreground mb-1">{data.title}</h2>
-        <p className="text-xs text-muted-foreground">{filteredProjects.length} entries found</p>
-      </div>
-
-      {/* Filter tags */}
+    <div>
       <div className="flex flex-wrap gap-2">
         <button
           onClick={clearFilters}
-          className={`text-xs px-2 py-1 border transition-colors ${
-            selectedTags.length === 0
-              ? 'border-terminal-green text-terminal-green-bright bg-terminal-surface-3'
-              : 'border-terminal-border text-muted-foreground hover:text-terminal-green-bright hover:border-terminal-border-strong hover:bg-terminal-surface-2'
-          }`}
+          aria-pressed={selectedTags.length === 0}
+          className={`${pill} ${selectedTags.length === 0 ? pillOn : pillOff}`}
         >
-          --all
+          All
         </button>
         {visibleTags.map(tag => (
           <button
             key={tag}
             onClick={() => toggleTag(tag)}
             aria-pressed={selectedTags.includes(tag)}
-            className={`text-xs px-2 py-1 border transition-colors ${
-              selectedTags.includes(tag)
-                ? 'border-terminal-green text-terminal-green-bright bg-terminal-surface-3'
-                : 'border-terminal-border text-muted-foreground hover:text-terminal-green-bright hover:border-terminal-border-strong hover:bg-terminal-surface-2'
-            }`}
+            className={`${pill} ${selectedTags.includes(tag) ? pillOn : pillOff}`}
           >
-            --{tag.toLowerCase().replace(/\s+/g, '-')}
+            {tag}
           </button>
         ))}
         {(hiddenTagCount > 0 || showAllTags) && (
           <button
             onClick={() => setShowAllTags(v => !v)}
-            className="text-xs px-2 py-1 border border-transparent text-terminal-green-dim hover:text-terminal-green-bright hover:border-terminal-border-strong transition-colors"
+            className="px-2 py-1 text-xs text-primary hover:underline underline-offset-2"
           >
-            {showAllTags ? '− less' : `+ ${hiddenTagCount} more`}
+            {showAllTags ? 'Show fewer' : `${hiddenTagCount} more`}
           </button>
         )}
       </div>
 
-      {/* Project grid */}
       {filteredProjects.length === 0 ? (
-        <div className="border border-terminal-border bg-terminal-surface-2 p-8 text-center">
-          <p className="text-sm text-foreground">No projects match those filters.</p>
+        <p className="mt-10 text-sm text-muted-foreground">
+          No projects match those filters.{' '}
           <button
             onClick={clearFilters}
-            className="mt-3 text-xs text-terminal-green hover:text-terminal-green-bright underline underline-offset-2"
+            className="text-primary underline underline-offset-2 hover:no-underline"
           >
             Clear filters
           </button>
-        </div>
+        </p>
       ) : (
-      <Printed className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filteredProjects.map((project, index) => (
-          <div
-            key={index}
-            className="h-full border border-terminal-border bg-terminal-surface-2 p-5 hover:border-terminal-green-dim transition-colors group hover-lift"
-          >
-            {/* Project header */}
-            <div className="flex items-start justify-between gap-3 mb-3">
-              <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-bold text-foreground group-hover:text-terminal-green transition-colors">
-                  {project.name}
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1">{project.description}</p>
-              </div>
-              <div className="flex gap-2 shrink-0">
-                {project.link && (
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-terminal-green transition-colors"
-                    aria-label="GitHub"
-                  >
-                    <Github className="h-4 w-4" />
-                  </a>
-                )}
-                {project.deployment && project.deployment !== project.link && (
-                  <a
-                    href={project.deployment}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-terminal-amber transition-colors"
-                    aria-label="Live Demo"
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                )}
-              </div>
-            </div>
-
-            {/* Bullet points */}
-            <ul className="space-y-1.5 mb-4">
-              {project.bullet_points.map((point, pointIndex) => (
-                <li key={pointIndex} className="flex items-start text-xs">
-                  <span className="text-terminal-green mr-2 shrink-0">&gt;</span>
-                  <MarkdownRenderer content={point} inline />
-                </li>
-              ))}
-            </ul>
-
-            {/* Tags */}
-            <div className="flex flex-wrap gap-1.5">
-              {project.tag.split(', ').map((tag, tagIndex) => (
-                <span
-                  key={tagIndex}
-                  className="text-[10px] px-1.5 py-0.5 border border-terminal-border text-muted-foreground"
-                >
-                  {tag.trim()}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
-      </Printed>
+        <div className="mt-8 grid grid-cols-1 gap-x-12 md:grid-cols-2">
+          {filteredProjects.map((project, index) => {
+            const link = url(project.link);
+            const deployment = url(project.deployment);
+            return (
+            <article key={index} className="border-t border-border py-6">
+              <EntryHeader
+                title={project.name}
+                description={project.description}
+                aside={
+                  (link || deployment) && (
+                    <span className="flex gap-3">
+                      {link && (
+                        <a
+                          href={link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="transition-colors hover:text-foreground"
+                          aria-label={`${project.name} source code`}
+                        >
+                          <Github className="h-4 w-4" />
+                        </a>
+                      )}
+                      {deployment && deployment !== link && (
+                        <a
+                          href={deployment}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="transition-colors hover:text-foreground"
+                          aria-label={`${project.name} live site`}
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                        </a>
+                      )}
+                    </span>
+                  )
+                }
+              />
+              <Bullets items={project.bullet_points} />
+              <TagLine tags={project.tag.split(',')} />
+            </article>
+            );
+          })}
+        </div>
       )}
     </div>
   );

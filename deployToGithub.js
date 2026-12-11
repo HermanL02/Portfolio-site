@@ -101,26 +101,21 @@ class GitHubProfileUpdater {
     }
   }
 
-  // Generate README and copy to profile repo
+  // Generate the README straight into the profile repo clone
   updateReadme() {
     console.log('📝 Generating README from YAML files...');
-    
-    // Generate the README
-    const generator = new ReadmeGenerator('./config', './README.md');
-    generator.generateReadme();
-    
-    console.log('📋 Copying README to profile repository...');
-    
-    // Copy the generated README to the profile repo
-    const sourceReadme = path.join(__dirname, 'README.md');
+
+    // Written directly to the clone, not to ./README.md, which is this
+    // repository's own documentation. The clone's current README is also the
+    // source of the coding-stats block that the generator carries over.
     const targetReadme = path.join(this.tempDir, 'README.md');
-    
-    if (!fs.existsSync(sourceReadme)) {
+    const generator = new ReadmeGenerator('./config', targetReadme, targetReadme);
+    generator.generateReadme();
+
+    if (!fs.existsSync(targetReadme)) {
       throw new Error('❌ Generated README.md not found');
     }
-    
-    fs.copyFileSync(sourceReadme, targetReadme);
-    console.log('✅ README copied successfully');
+    console.log('✅ README written to profile repository clone');
   }
 
   // Commit and push changes

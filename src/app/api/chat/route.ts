@@ -12,6 +12,8 @@ function loadYamlConfigs() {
     'learning.yaml',
     'experience.yaml',
     'education.yaml',
+    'certifications.yaml',
+    'project.yaml',
     'tech_stack.yaml',
     'fun_facts.yaml',
     'journey.yaml'

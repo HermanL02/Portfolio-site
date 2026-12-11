@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, Terminal, Minimize2 } from 'lucide-react';
+import { ArrowUp, MessageCircle, X } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { MarkdownRenderer } from '@/components/ui/markdown-renderer';
 
@@ -12,7 +12,7 @@ interface Message {
 
 export function ChatbotModal() {
   // Collapsed by default: expanded, this panel covers roughly a third of the
-  // desktop viewport and sits on top of the project grid.
+  // desktop viewport and sits on top of the project list.
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -65,7 +65,7 @@ export function ChatbotModal() {
       console.error('Error:', error);
       setMessages([...updatedMessages, {
         role: 'assistant',
-        content: 'ERROR: Connection failed. Please try again.'
+        content: 'Something went wrong. Please try again.'
       }]);
     } finally {
       setIsLoading(false);
@@ -83,79 +83,66 @@ export function ChatbotModal() {
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-4 right-4 md:bottom-6 md:right-6 h-12 w-12 flex items-center justify-center border border-terminal-green bg-terminal-surface text-terminal-green hover:bg-terminal-surface-3 hover:text-terminal-green-bright transition-colors z-50 glow-green"
+        className="fixed bottom-4 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-opacity hover:opacity-90 md:bottom-6 md:right-6"
         aria-label="Ask Herman's AI assistant"
       >
-        <Terminal size={20} />
+        <MessageCircle size={20} />
       </button>
     );
   }
 
   return (
-    <div className="fixed bottom-4 right-4 w-[calc(100vw-2rem)] max-w-96 h-[calc(100vh-2rem)] max-h-[600px] md:bottom-6 md:right-6 flex flex-col z-50 border border-terminal-green bg-terminal-surface overflow-hidden glow-green">
-      {/* Title bar */}
-      <div className="shrink-0 flex items-center justify-between px-3 py-2 border-b border-terminal-border bg-terminal-surface-2">
-        <div className="flex items-center gap-2">
-          <Terminal className="h-3.5 w-3.5 text-terminal-green" />
-          <span className="text-xs text-foreground font-bold">herman-ai</span>
-          <span className="text-[10px] text-muted-foreground">v1.0</span>
-        </div>
+    <div className="fixed bottom-4 right-4 z-50 flex h-[calc(100vh-2rem)] max-h-[600px] w-[calc(100vw-2rem)] max-w-96 flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl md:bottom-6 md:right-6">
+      <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
+        <span className="text-sm font-semibold text-foreground">Ask about Herman</span>
         <button
           onClick={() => setIsOpen(false)}
-          className="text-muted-foreground hover:text-terminal-green transition-colors p-1"
-          aria-label="Minimize chat"
+          className="-mr-1 rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground"
+          aria-label="Close chat"
         >
-          <Minimize2 className="h-3.5 w-3.5" />
+          <X className="h-4 w-4" />
         </button>
       </div>
 
-      {/* Messages */}
-      <ScrollArea className="flex-1 h-full">
-        <div className="space-y-3 p-4">
-          {messages.map((message, index) => (
-            <div key={index}>
-              {message.role === 'user' ? (
-                <div className="flex items-start gap-2">
-                  <span className="text-terminal-amber text-xs shrink-0 pt-0.5">$</span>
-                  <p className="text-xs text-foreground">{message.content}</p>
-                </div>
-              ) : (
-                <div className="text-xs text-muted-foreground pl-4 border-l border-terminal-border">
-                  <MarkdownRenderer content={message.content} />
-                </div>
-              )}
-            </div>
-          ))}
-          {isLoading && (
-            <div className="pl-4 border-l border-terminal-border">
-              <span className="text-xs text-terminal-green">processing</span>
-              <span className="text-xs text-terminal-green cursor-blink">_</span>
-            </div>
+      <ScrollArea className="h-full flex-1">
+        <div className="space-y-4 p-4">
+          {messages.map((message, index) =>
+            message.role === 'user' ? (
+              <div key={index} className="flex justify-end">
+                <p className="max-w-[85%] rounded-lg bg-accent px-3 py-2 text-sm text-foreground">
+                  {message.content}
+                </p>
+              </div>
+            ) : (
+              <div key={index} className="text-sm leading-relaxed text-foreground">
+                <MarkdownRenderer content={message.content} />
+              </div>
+            )
           )}
+          {isLoading && <p className="text-sm text-muted-foreground">Thinking…</p>}
           <div ref={messagesEndRef} />
         </div>
       </ScrollArea>
 
-      {/* Input */}
-      <div className="shrink-0 border-t border-terminal-border p-3">
-        <div className="flex items-center gap-2 border border-transparent focus-within:border-terminal-green px-2 py-1 -mx-2 transition-colors">
-          <span className="text-terminal-green text-xs shrink-0">$</span>
+      <div className="shrink-0 border-t border-border p-3">
+        <div className="flex items-center gap-2 rounded-md border border-border px-3 py-2 transition-colors focus-within:border-primary">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="ask about herman..."
+            placeholder="Ask a question"
+            aria-label="Your question"
             disabled={isLoading}
-            className="flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground outline-none"
+            className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
           />
           <button
             onClick={handleSend}
             disabled={isLoading || !input.trim()}
-            className="text-muted-foreground hover:text-terminal-green disabled:opacity-30 transition-colors"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-30"
             aria-label="Send message"
           >
-            <Send className="h-3.5 w-3.5" />
+            <ArrowUp className="h-4 w-4" />
           </button>
         </div>
       </div>

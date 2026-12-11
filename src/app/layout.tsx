@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
-import { Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -12,12 +17,15 @@ export const metadata: Metadata = {
   // absolute URLs; without it social crawlers get relative paths and drop the
   // preview card entirely.
   metadataBase: new URL("https://www.hermanyiqunliang.com"),
-  title: "herman@portfolio:~$",
-  description: "Herman Liang — Platform & Full Stack Engineer",
+  title: {
+    default: "Herman Liang — Platform Engineer @ Suitely",
+    template: "%s — Herman Liang",
+  },
+  description: "Herman Liang, Platform Engineer at Suitely. Integrations, APIs, TypeScript/Node and GKE in hospitality tech.",
   icons: {
     icon: [
       {
-        url: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%234ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>',
+        url: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="%231f3a6e"/><path d="M10 8v16M22 8v16M10 16h12" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>',
         type: 'image/svg+xml',
       },
     ],
@@ -31,7 +39,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistMono.variable} font-mono antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         {children}
       </body>
     </html>

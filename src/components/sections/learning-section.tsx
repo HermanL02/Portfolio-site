@@ -1,29 +1,6 @@
-import { MarkdownRenderer } from '@/components/ui/markdown-renderer';
+import { LineList } from '@/components/ui/entry';
 import { LearningData } from '@/types';
 
-interface LearningSectionProps {
-  data: LearningData;
-}
-
-export function LearningSection({ data }: LearningSectionProps) {
-  return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="text-xl font-bold text-foreground mb-1">{data.title}</h2>
-        <p className="text-xs text-muted-foreground">apt list --upgradable</p>
-      </div>
-
-      <div className="max-w-3xl space-y-2">
-        {data.items.map((item, index) => (
-          <div
-            key={index}
-            className="flex items-start gap-3 px-4 py-3 border border-terminal-border bg-terminal-surface-2 hover:border-terminal-amber-dim transition-colors"
-          >
-            <span className="text-terminal-amber text-xs shrink-0 pt-0.5">~&gt;</span>
-            <MarkdownRenderer content={item} inline className="text-sm text-foreground" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+export function LearningSection({ data }: { data: LearningData }) {
+  return <LineList items={data.items} />;
 }

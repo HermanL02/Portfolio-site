@@ -1,5 +1,3 @@
-'use client';
-
 import { Calendar } from 'lucide-react';
 
 export function CalendlyButton() {
@@ -8,10 +6,10 @@ export function CalendlyButton() {
       href="https://calendly.com/hermanyiqunliang/30min"
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-2 px-4 py-2 text-xs border border-terminal-green text-terminal-green hover:bg-terminal-surface transition-colors"
+      className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
     >
-      <Calendar className="h-3.5 w-3.5" />
-      <span>./schedule-coffee-chat.sh</span>
+      <Calendar className="h-4 w-4" />
+      <span>Schedule a coffee chat</span>
     </a>
   );
 }

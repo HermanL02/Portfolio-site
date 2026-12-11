@@ -1,96 +1,71 @@
 import { IntroData } from '@/types';
-import { Mail, Linkedin, Globe, MapPin } from 'lucide-react';
+import { Mail, Linkedin, MapPin } from 'lucide-react';
 import { LocationTracker } from '@/components/LocationTracker';
-import { Printed } from '@/components/ui/printed';
+import { CalendlyButton } from '@/components/CalendlyButton';
 
 interface SidebarProps {
   data: IntroData;
 }
 
+const linkClass =
+  'flex items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground';
+
 export function Sidebar({ data }: SidebarProps) {
   return (
-    <div className="h-full bg-terminal-surface border-r border-terminal-border text-foreground p-6 lg:p-8 flex flex-col relative scanlines">
-      <Printed className="flex-1 flex flex-col justify-center space-y-10 relative z-10">
-        {/* System Info Header */}
-        <div className="text-xs text-muted-foreground">
-          <span className="text-terminal-green-dim">$</span>{' '}
-          <span className="text-terminal-green">cd ~/about</span>
-        </div>
-
-        {/* Identity */}
+    // min-h-full, not h-full: the panel must grow with its content. A fixed
+    // height let tall content spill past the panel when the sidebar scrolled.
+    <div className="flex min-h-full flex-col p-8 lg:p-10">
+      <div className="flex flex-1 flex-col justify-center gap-8">
         <div>
-          <h1 className="text-[1.75rem] leading-tight font-bold text-foreground tracking-tight">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             {data.title}
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            {data.subtitle}
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{data.subtitle}</p>
           {data.address && (
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.address)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 flex items-start gap-2 text-xs text-muted-foreground hover:text-terminal-green transition-colors"
+              className={`${linkClass} mt-4 items-start`}
             >
-              <MapPin className="h-3 w-3 mt-0.5 shrink-0" />
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{data.address}</span>
             </a>
           )}
         </div>
 
-        {/* Quote — a shell comment, which is what the `#` already implied */}
-        <p className="text-xs text-muted-foreground italic leading-relaxed">
-          <span className="not-italic text-terminal-green-dim">#</span>{' '}
-          &ldquo;{data.quote}&rdquo;
-        </p>
+        {data.about && (
+          <p className="text-sm leading-relaxed text-foreground">{data.about}</p>
+        )}
 
-        {/* Location Tracker */}
+        <blockquote className="border-l-2 border-border-strong pl-4 text-sm italic leading-relaxed text-muted-foreground">
+          &ldquo;{data.quote}&rdquo;
+        </blockquote>
+
         <LocationTracker />
 
-        {/* Contact - Key-Value Style */}
-        <div className="space-y-2">
-          <div className="text-xs text-muted-foreground mb-3">
-            <span className="text-terminal-amber">const</span> contact <span className="text-muted-foreground">=</span> {'{'}
-          </div>
-
-          <a
-            href={`mailto:${data.contact.email}`}
-            className="flex items-center gap-3 px-3 py-2 text-sm text-muted-foreground hover:text-terminal-green hover:bg-terminal-surface-2 border border-transparent hover:border-terminal-border-strong transition-all group"
-          >
-            <Mail className="h-3.5 w-3.5 text-terminal-green-dim group-hover:text-terminal-green" />
-            <span className="truncate text-xs">{data.contact.email}</span>
+        <div className="space-y-3">
+          <a href={`mailto:${data.contact.email}`} className={linkClass}>
+            <Mail className="h-4 w-4 shrink-0" />
+            <span className="truncate">{data.contact.email}</span>
           </a>
-
           <a
             href={data.contact.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 px-3 py-2 text-sm text-muted-foreground hover:text-terminal-green hover:bg-terminal-surface-2 border border-transparent hover:border-terminal-border-strong transition-all group"
+            className={linkClass}
           >
-            <Linkedin className="h-3.5 w-3.5 text-terminal-green-dim group-hover:text-terminal-green" />
-            <span className="text-xs">linkedin</span>
+            <Linkedin className="h-4 w-4 shrink-0" />
+            <span>LinkedIn</span>
           </a>
-
-          <a
-            href={data.website}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 px-3 py-2 text-sm text-muted-foreground hover:text-terminal-green hover:bg-terminal-surface-2 border border-transparent hover:border-terminal-border-strong transition-all group"
-          >
-            <Globe className="h-3.5 w-3.5 text-terminal-green-dim group-hover:text-terminal-green" />
-            <span className="text-xs">website</span>
-          </a>
-
-          <div className="text-xs text-muted-foreground">{'}'}</div>
         </div>
-      </Printed>
 
-      {/* Footer */}
-      <div className="mt-8 pt-4 border-t border-terminal-border relative z-10">
-        <p className="text-xs text-muted-foreground">
-          <span className="text-terminal-green-dim">&copy;</span> {new Date().getFullYear()} {data.title}
-        </p>
+        <CalendlyButton />
       </div>
+
+      <p className="mt-10 text-xs text-muted-foreground">
+        &copy; {new Date().getFullYear()} {data.title}
+      </p>
     </div>
   );
 }
