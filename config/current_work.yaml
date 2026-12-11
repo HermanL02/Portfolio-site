@@ -1,7 +1,7 @@
-title: "🔭 What I'm working on"
+title: "What I'm working on"
 items:
-  - "🏨 Architecting **Suitely's** vacation rental platform — B2B/B2C, ~200 properties"
-  - "🔌 Scaling **OTA/PMS channel integrations** (Mews, DerbySoft, Hostex, Expedia, Airbnb)"
-  - "📈 Building a multi-channel **dynamic pricing engine** across 450+ room types"
-  - "☸️ Running auto-scaled **Kubernetes (GKE)** services with async Pub/Sub processing"
-  - "🧠 Shipping **AI tooling** — chat booking assistant, review insights, conversation automation"
+  - "Building and maintaining **Suitely's** OTA booking platform and hotel management platform as founding engineer"
+  - "Integrating hospitality partners (DerbySoft, Hostex, Mews, Airbnb, Nuitee, Houfy), with Rategain and Hotelbeds next"
+  - "Designing event-driven backend services on **GCP Pub/Sub**: APIs, sync services, automation and data pipelines"
+  - "Operating infrastructure on **GKE** with Devtron and ArgoCD, monitored with BetterStack, Sentry and Checkly"
+  - "Building **KitchenCheck.ca**, a Canada-wide platform for restaurant health inspection records"

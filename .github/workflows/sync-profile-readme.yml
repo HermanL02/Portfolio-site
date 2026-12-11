@@ -1,14 +1,10 @@
 name: 🤖 Sync Profile README
 
+# Manual only. This used to run on every push that touched config/, on a
+# GitHub-hosted runner; the profile is now synced locally with
+# `npm run deploy-profile`. Run this by hand if a hosted run is acceptable.
 on:
-  push:
-    branches: [main, master]
-    paths:
-      - 'config/**/*.yaml'
-      - 'config/**/*.yml' 
-      - 'generateReadme.js'
-      - 'deployToGithub.js'
-  workflow_dispatch: # Allow manual trigger
+  workflow_dispatch:
     inputs:
       force_update:
         description: 'Force update even if no changes detected'
@@ -35,9 +31,6 @@ jobs:
     - name: 📦 Install dependencies
       run: npm ci
 
-    - name: 📝 Generate README from YAML
-      run: npm run generate-readme
-
     - name: 🔍 Checkout profile repository
       uses: actions/checkout@v4
       with:
@@ -45,10 +38,10 @@ jobs:
         token: ${{ secrets.PROFILE_SYNC_TOKEN }}
         path: profile-repo
 
-    - name: 📋 Copy generated README to profile repo
-      run: |
-        cp README.md profile-repo/README.md
-        
+    - name: 📝 Generate README into the profile repo
+      # Third argument: carry the coding-stats block over from the existing README.
+      run: node generateReadme.js ./config profile-repo/README.md profile-repo/README.md
+
     - name: 🔍 Check for changes
       id: changes
       run: |

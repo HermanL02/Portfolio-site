@@ -3,10 +3,29 @@ const path = require('path');
 const yaml = require('js-yaml');
 
 class ReadmeGenerator {
-  constructor(configDir = './config', outputFile = './README.md') {
+  /**
+   * @param {string} configDir   Directory holding the YAML content files.
+   * @param {string} outputFile  Where to write the README.
+   * @param {string} [preserveFrom]  An existing profile README. The coding
+   *   stats block between the waka markers is maintained by a separate job in
+   *   the profile repository, so it is carried over from this file instead of
+   *   being regenerated (and wiped) here. Defaults to the output file itself.
+   */
+  constructor(configDir = './config', outputFile = './README.md', preserveFrom = outputFile) {
     this.configDir = configDir;
     this.outputFile = outputFile;
+    this.preserveFrom = preserveFrom;
     this.sections = [];
+  }
+
+  // The stats block from the existing README, markers included, or an empty
+  // pair of markers for the stats job to fill on its next run.
+  loadStatsBlock() {
+    const empty = '<!--START_SECTION:waka-->\n<!--END_SECTION:waka-->';
+    if (!this.preserveFrom || !fs.existsSync(this.preserveFrom)) return empty;
+    const existing = fs.readFileSync(this.preserveFrom, 'utf8');
+    const match = existing.match(/<!--START_SECTION:waka-->[\s\S]*?<!--END_SECTION:waka-->/);
+    return match ? match[0] : empty;
   }
 
   // Dynamically discover and load all YAML files
@@ -174,13 +193,14 @@ class ReadmeGenerator {
       markdown += `**Technologies**: ${tags}\n\n`;
     }
 
-    if (project.link || project.deployment) {
+    const hasUrl = value => value && value !== 'undefined';
+    if (hasUrl(project.link) || hasUrl(project.deployment)) {
       markdown += '**Links**: ';
       const links = [];
-      if (project.link) {
+      if (project.link && project.link !== 'undefined') {
         links.push(`[Repository](${project.link})`);
       }
-      if (project.deployment && project.deployment !== project.link) {
+      if (project.deployment && project.deployment !== 'undefined' && project.deployment !== project.link) {
         links.push(`[Live Demo](${project.deployment})`);
       }
       markdown += links.join(' • ') + '\n\n';
@@ -306,12 +326,16 @@ class ReadmeGenerator {
     let readmeContent = `# ${introSection?.data?.title || 'Personal Portfolio'}\n`;
     
     // Add WakaTime badge
-    readmeContent += `\n[![wakatime](https://wakatime.com/badge/user/de28d07d-216c-456d-89aa-5f4a5954eda3.svg)](https://wakatime.com/@de28d07d-216c-456d-89aa-5f4a5954eda3)\n`;
+    readmeContent += `\n[![wakatime](https://wakatime.com/badge/user/de28d07d-216c-456d-89aa-5f4a5954eda3.svg)](https://wakatime.com/@de28d07d-216c-456d-89aa-5f4a5954eda3) [![wakapi](https://codetime.hermanyiqunliang.com/api/badge/HermanL02/interval:any?label=wakapi)](https://codetime.hermanyiqunliang.com)\n`;
     
     // Add intro content (subtitle, quote, contact)
     if (introSection) {
       if (introSection.data.subtitle) {
         readmeContent += `\n*${this.formatText(introSection.data.subtitle)}*\n`;
+      }
+
+      if (introSection.data.about) {
+        readmeContent += `\n${this.formatText(introSection.data.about)}\n`;
       }
 
       if (introSection.data.quote) {
@@ -333,11 +357,13 @@ class ReadmeGenerator {
           readmeContent += `- **LinkedIn**: [Profile](${introSection.data.contact.linkedin})\n`;
         }
         if (introSection.data.address) {
-          readmeContent += `- **Address**: ${introSection.data.address}\n`;
+          readmeContent += `- **Location**: ${introSection.data.address}\n`;
         }
       }
       readmeContent += '\n';
     }
+
+    readmeContent += `### Coding activity (all time)\n\n${this.loadStatsBlock()}\n\n`;
     
     // Add table of contents for other sections
     readmeContent += '## Table of Contents\n\n';
@@ -355,7 +381,9 @@ class ReadmeGenerator {
 
     // Add footer
     readmeContent += '\n---\n\n';
-    readmeContent += `*This README was automatically generated from YAML configuration files on ${new Date().toLocaleDateString()}*\n`;
+    // No date here: it would change the file on every run even when the
+    // content did not.
+    readmeContent += `*Generated from the content files of [my website](https://github.com/HermanL02/Portfolio-site).*\n`;
 
     // Write to file
     fs.writeFileSync(this.outputFile, readmeContent, 'utf8');
@@ -368,8 +396,9 @@ class ReadmeGenerator {
 if (require.main === module) {
   const configDir = process.argv[2] || './config';
   const outputFile = process.argv[3] || './README.md';
-  
-  const generator = new ReadmeGenerator(configDir, outputFile);
+  const preserveFrom = process.argv[4] || outputFile;
+
+  const generator = new ReadmeGenerator(configDir, outputFile, preserveFrom);
   generator.generateReadme();
 }
 

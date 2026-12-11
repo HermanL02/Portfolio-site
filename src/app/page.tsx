@@ -2,24 +2,20 @@ import { loadAllData } from '@/lib/data-loader';
 import { PortfolioTabs } from '@/components/portfolio-tabs';
 import { Sidebar } from '@/components/sidebar';
 import { ChatbotModal } from '@/components/ChatbotModal';
-import { TerminalHeader } from '@/components/TerminalHeader';
 
 export default async function Home() {
   const data = await loadAllData();
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-background dot-grid">
-      <aside className="lg:w-[380px] lg:fixed lg:left-0 lg:top-0 lg:h-screen lg:overflow-y-auto z-10">
+    <div className="min-h-screen lg:flex">
+      {/* The background and border live on the scroll container itself, so
+          they cover the whole scrollable height however tall the content is. */}
+      <aside className="thin-scroll border-b border-border bg-muted lg:fixed lg:inset-y-0 lg:left-0 lg:w-[340px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
         <Sidebar data={data.intro} />
       </aside>
 
-      <main className="flex-1 lg:ml-[380px] min-h-screen">
-        <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 py-8 sm:py-12">
-          <TerminalHeader />
-
-          {/* No entrance delay here on purpose. This block used to wait 1.4s
-              behind the header's typing animation, so the entire main column —
-              heading, tabs and every project — was blank on arrival. */}
+      <main className="min-w-0 flex-1 lg:ml-[340px]">
+        <div className="mx-auto max-w-5xl px-6 py-10 sm:px-10 lg:px-14 lg:py-14">
           <PortfolioTabs data={data} />
         </div>
       </main>

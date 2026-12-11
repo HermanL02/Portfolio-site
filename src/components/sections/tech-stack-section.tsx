@@ -1,5 +1,4 @@
 import { TechStackData } from '@/types';
-import { Printed } from '@/components/ui/printed';
 
 interface TechStackSectionProps {
   data: TechStackData;
@@ -7,29 +6,16 @@ interface TechStackSectionProps {
 
 export function TechStackSection({ data }: TechStackSectionProps) {
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="text-xl font-bold text-foreground mb-1">{data.title}</h2>
-        <p className="text-xs text-muted-foreground">ls -la ./skills/</p>
-      </div>
-
-      <Printed className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {Object.entries(data.categories).map(([category, technologies]) => (
-          <div key={category} className="h-full border border-terminal-border bg-terminal-surface-2 p-5">
-            <h3 className="text-sm font-bold text-terminal-amber mb-4">{category}/</h3>
-            <div className="flex flex-wrap gap-1.5">
-              {technologies.split(', ').map((tech, index) => (
-                <span
-                  key={index}
-                  className="text-xs px-2 py-1 bg-terminal-surface-3 border border-terminal-border text-muted-foreground hover:text-terminal-green hover:border-terminal-green-dim transition-colors"
-                >
-                  {tech.trim()}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
-      </Printed>
-    </div>
+    <dl className="max-w-3xl divide-y divide-border">
+      {Object.entries(data.categories).map(([category, technologies]) => (
+        <div
+          key={category}
+          className="grid gap-x-8 gap-y-1 py-4 first:pt-0 sm:grid-cols-[11rem_1fr]"
+        >
+          <dt className="text-sm font-semibold text-foreground">{category}</dt>
+          <dd className="text-sm leading-relaxed text-muted-foreground">{technologies}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

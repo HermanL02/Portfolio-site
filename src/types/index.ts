@@ -1,6 +1,7 @@
 export interface IntroData {
   title: string;
   subtitle: string;
+  about?: string;
   website: string;
   address?: string;
   contact: {
@@ -59,6 +60,11 @@ export interface EducationData {
   items: EducationItem[];
 }
 
+export interface CertificationsData {
+  title: string;
+  items: string[];
+}
+
 export interface CurrentWorkData {
   title: string;
   items: string[];
@@ -109,6 +115,7 @@ export interface AllData {
   experience: ExperienceData;
   techStack: TechStackData;
   education: EducationData;
+  certifications: CertificationsData;
   currentWork: CurrentWorkData;
   learning: LearningData;
   funFacts: FunFactsData;

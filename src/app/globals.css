@@ -4,7 +4,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -22,6 +22,7 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -35,117 +36,55 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  /* Green names are kept so existing markup keeps working, but they now point
-     at the action role rather than at a prose colour. */
-  --color-terminal-green: var(--action);
-  --color-terminal-green-dim: var(--action-dim);
-  --color-terminal-green-bright: var(--action-strong);
-  --color-terminal-amber: oklch(0.83 0.14 78);
-  --color-terminal-amber-dim: oklch(0.7 0.14 70);
-  --color-terminal-cyan: oklch(0.82 0.11 215);
-
-  /* Elevation ramp — see :root for the derivation. Surfaces are named by
-     height, not by the component that happens to use them. */
-  --color-terminal-surface: var(--surface-1);
-  --color-terminal-surface-2: var(--surface-2);
-  --color-terminal-surface-3: var(--surface-3);
-  --color-terminal-border: var(--border);
-  --color-terminal-border-strong: var(--border-strong);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
 }
 
-/* ── Colour roles ──
-   Green used to be the site's prose colour: 99 of 119 text usages against 20
-   neutral. Saturated green on near-black is tiring to read at length even when
-   the contrast ratio passes, because the problem is chroma, not luminance.
-   Here green stops being prose and becomes a role — action, prompt, focus,
-   selection, live status — which is both easier to read and how terminals
-   actually looked, with coloured prompts above light text.
+/* Light, neutral palette with a single navy accent. Neutrals carry a trace of
+   the accent hue so greys and the accent sit together.
 
-   Values are OKLCH so lightness and chroma move independently. Chroma falls as
-   lightness rises (accent 0.15 at L 0.80 → 0.105 at L 0.88 → 0.008 for prose
-   at L 0.935) rather than holding high chroma at the top of the ramp.
-
-   Every ink × surface pair below is >= 4.5:1. Hue 150 throughout, so the
-   phosphor cast survives in the neutrals.
-
-     ink            canvas  surface-1  surface-2  surface-3
-     foreground      16.0     13.9       12.1       10.2
-     muted            8.9      7.8        6.7        5.7
-     accent          10.9      9.5        8.2        7.0
-     accent-strong   13.9     12.1       10.5        8.9
-     accent-dim       7.3      6.4        5.5        4.7 */
-
-/* ── Elevation ramp ──
-   The previous theme put every surface within 1.05:1 of the page background,
-   so panels, sidebar and cards were literally the same brightness as the void
-   behind them and only near-invisible 1.35:1 borders implied any structure.
-   Contrast *ratio* is the wrong tool for adjacent dark planes — it compresses
-   badly near black — so these steps are spaced by perceptual lightness (CIE
-   L*) instead, ~5.5 L* apart, which is comfortably above the ~3 L* threshold
-   where a large area starts reading as a distinct plane.
-
-     surface-1  L* 11.0   panels, cards, sidebar
-     surface-2  L* 16.6   tab bar, inputs, hover
-     surface-3  L* 22.0   active / selected
-     border     L* 26.8   structural edges
-     border-strong L* 38.1  hover and emphasis
-
-   Hues carry a green tint that scales with lightness so the phosphor
-   character survives up the ramp instead of washing out to charcoal. */
+   Contrast on --background: foreground 15.9:1, muted-foreground 6.3:1,
+   primary 10.6:1. On --muted the same inks stay above 5.8:1. */
 :root {
-  --radius: 0.25rem;
+  /* Keeps native scrollbars and form controls light on a dark-mode OS. */
+  color-scheme: light;
+  --radius: 0.375rem;
 
-  --background: oklch(0.162 0.021 144.5);
-  --surface-1: oklch(0.231 0.014 145.1);
-  --surface-2: oklch(0.279 0.017 148.6);
-  --surface-3: oklch(0.326 0.019 148.3);
-  --border-strong: oklch(0.463 0.025 147.3);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.21 0.015 262);
+  --muted: oklch(0.975 0.003 262);
+  --muted-foreground: oklch(0.47 0.015 262);
+  --border: oklch(0.915 0.005 262);
+  --border-strong: oklch(0.8 0.01 262);
+  --primary: oklch(0.36 0.1 262);
+  --primary-foreground: oklch(0.99 0 0);
 
-  /* Action. Rare now, so it keeps force at lower chroma.
-     Named --action, not --accent: shadcn already owns --accent as a *surface*
-     token further down, and reusing the name silently overrode this one. */
-  --action: oklch(0.8 0.15 150);
-  --action-strong: oklch(0.88 0.105 150);
-  --action-dim: oklch(0.69 0.135 150);
-
-  /* Prose. Near-neutral with only a trace of the brand hue, so long-form text
-     carries no chroma load. The old --muted-foreground (#737373) sat at
-     4.13:1 — under the AA floor — and caused every failing text element. */
-  --foreground: oklch(0.935 0.008 150);
-  --muted-foreground: oklch(0.755 0.018 150);
-
-  --card: var(--surface-1);
+  --card: var(--background);
   --card-foreground: var(--foreground);
-  --popover: var(--surface-1);
+  --popover: var(--background);
   --popover-foreground: var(--foreground);
-  --primary: var(--action);
-  --primary-foreground: var(--background);
-  --secondary: var(--surface-2);
-  --secondary-foreground: var(--action);
-  --muted: var(--surface-2);
-  --accent: var(--surface-3);
-  --accent-foreground: var(--action-strong);
-  --destructive: oklch(0.73 0.155 25);
-  --border: oklch(0.367 0.02 148);
-  --input: var(--surface-2);
-  --ring: var(--action);
-  --chart-1: var(--action);
-  --chart-2: oklch(0.82 0.11 215);
-  --chart-3: oklch(0.83 0.14 78);
-  --chart-4: oklch(0.72 0.13 300);
-  --chart-5: oklch(0.73 0.155 25);
-  --sidebar: var(--surface-1);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: oklch(0.95 0.005 262);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.55 0.2 27);
+  --input: var(--border);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: oklch(0.6 0.1 215);
+  --chart-3: oklch(0.7 0.13 78);
+  --chart-4: oklch(0.55 0.13 300);
+  --chart-5: oklch(0.6 0.16 25);
+  --sidebar: var(--muted);
   --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--action);
-  --sidebar-primary-foreground: var(--background);
-  --sidebar-accent: var(--surface-3);
-  --sidebar-accent-foreground: var(--action-strong);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
-  --sidebar-ring: var(--action);
+  --sidebar-ring: var(--primary);
 }
 
 @layer base {
@@ -156,97 +95,24 @@
     @apply bg-background text-foreground;
   }
 
-  /* `outline-ring/50` only ever set a colour, never a width or style, so
-     keyboard focus was invisible everywhere. Phosphor green on the darkest
-     surface is 11.1:1, well past the 3:1 required for a focus indicator. */
   :focus-visible {
-    outline: 2px solid var(--color-terminal-green);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 }
 
-/* Subtle scanline effect.
-   Drifts by exactly one scanline period over 9s, which is enough to read as a
-   live phosphor surface and not enough to notice as movement. One transform on
-   one pseudo-element, so it composites without touching layout. */
-.scanlines::after {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(0, 0, 0, 0.03) 2px,
-    rgba(0, 0, 0, 0.03) 4px
-  );
-  pointer-events: none;
-  z-index: 1;
-  animation: scanline-drift 9s linear infinite;
+/* Scroll containers inside the page (the sidebar, the location history) get a
+   thin thumb on a transparent track, so the track takes the colour of whatever
+   it sits on instead of the browser's default white gutter. */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
-@keyframes scanline-drift {
-  from { transform: translateY(0); }
-  to   { transform: translateY(4px); }
-}
-
-/* Dot grid background pattern */
-.dot-grid {
-  background-image: radial-gradient(circle, var(--surface-2) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-/* ── Easing curves ── */
-:root {
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* ── Terminal cursor blink ── */
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.cursor-blink {
-  animation: blink 1s step-end infinite;
-}
-
-/* ── Motion ──
-   Component entrances, exits and sequencing live in Motion (src/lib/motion.ts)
-   rather than in keyframes here. That covers the tab-switch command sequence,
-   printed output, list stagger and the reading meter — all of which need
-   interruption, exit animations and a reduced-motion path that CSS cannot
-   express cleanly.
-
-   What stays in CSS is the ambient texture that never needs to be
-   interrupted or sequenced: the scanline drift above and the cursor blink. */
-
-/* ── Green glow for focused elements ── */
-.glow-green {
-  box-shadow:
-    0 0 8px color-mix(in oklab, var(--action) 15%, transparent),
-    0 0 20px color-mix(in oklab, var(--action) 5%, transparent);
-}
-
-/* ── Hover lift on panels ── */
-.hover-lift {
-  transition: transform 0.2s var(--ease-out-quart), border-color 0.2s;
-}
-.hover-lift:hover {
-  transform: translateY(-1px);
-}
-
-/* ── Terminal text selection ── */
 ::selection {
-  background: color-mix(in oklab, var(--action) 30%, transparent);
-  color: var(--foreground);
+  background: color-mix(in oklab, var(--primary) 18%, transparent);
 }
 
-/* ── Reduced motion ──
-   Covers the CSS-side ambient loops only. Motion components read the same
-   preference through useReducedMotion and resolve to their settled state, so
-   there is nothing here to force visible. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

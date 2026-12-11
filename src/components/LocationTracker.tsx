@@ -83,7 +83,7 @@ export function LocationTracker() {
   const fetchHistory = async () => {
     setIsLoadingHistory(true);
     try {
-      const response = await fetch('/api/location/history');
+      const response = await fetch('/api/Location history');
       const result = await response.json();
 
       if (result.success && result.data) {
@@ -115,9 +115,9 @@ export function LocationTracker() {
 
   const getBatteryIcon = (level: number) => {
     if (level < 0.2) return <BatteryLow className="h-3 w-3 text-destructive" />;
-    if (level < 0.5) return <BatteryMedium className="h-3 w-3 text-terminal-amber" />;
-    if (level < 0.9) return <BatteryFull className="h-3 w-3 text-terminal-green" />;
-    return <Battery className="h-3 w-3 text-terminal-green" />;
+    if (level < 0.5) return <BatteryMedium className="h-3 w-3 text-amber-600" />;
+    if (level < 0.9) return <BatteryFull className="h-3 w-3 text-emerald-600" />;
+    return <Battery className="h-3 w-3 text-emerald-600" />;
   };
 
   const getTimeAgo = (timestamp: string) => {
@@ -145,47 +145,35 @@ export function LocationTracker() {
     );
   };
 
-  if (isLoading) {
-    return (
-      <div className="border border-terminal-border bg-terminal-surface-2 p-3">
-        <span className="text-xs text-muted-foreground">fetching location<span className="cursor-blink">_</span></span>
-      </div>
-    );
-  }
-
-  if (error || !locationData) {
-    return (
-      <div className="border border-terminal-border bg-terminal-surface-2 p-3">
-        <span className="text-xs text-muted-foreground">{error || 'No location data'}</span>
-      </div>
-    );
-  }
+  // While loading, and when there is nothing to show, render nothing: an empty
+  // or error box in the sidebar says less than its absence.
+  if (isLoading || error || !locationData) return null;
 
   if (showHistory) {
     return (
       <div className="space-y-2">
-        <div className="border border-terminal-border bg-terminal-surface-2 p-3">
+        <div className="rounded-md border border-border bg-background p-3">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-terminal-amber flex items-center gap-1.5">
+            <span className="text-xs font-medium text-foreground flex items-center gap-1.5">
               <History className="h-3 w-3" />
-              location/history
+              Location history
             </span>
             <button
               onClick={() => setShowHistory(false)}
-              className="text-[10px] text-muted-foreground hover:text-terminal-green transition-colors"
+              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
-              [back]
+              Back
             </button>
           </div>
 
           {isLoadingHistory ? (
-            <span className="text-xs text-muted-foreground">loading<span className="cursor-blink">_</span></span>
+            <span className="text-xs text-muted-foreground">Loading…</span>
           ) : (
-            <div className="space-y-2 max-h-[400px] overflow-y-auto">
+            <div className="thin-scroll space-y-2 max-h-[400px] overflow-y-auto">
               {locationHistory.map((location) => (
                 <button
                   key={location._id}
-                  className="w-full text-left border border-terminal-border bg-terminal-surface-2 p-2 hover:border-terminal-green-dim transition-colors"
+                  className="w-full text-left rounded-md border border-border bg-background p-2 hover:border-border-strong transition-colors"
                   onClick={() => {
                     const { latitude, longitude } = location.location_data;
                     window.open(
@@ -195,12 +183,12 @@ export function LocationTracker() {
                   }}
                 >
                   <div className="flex items-start gap-1.5">
-                    <MapPin className="h-3 w-3 text-terminal-green-dim mt-0.5 shrink-0" />
-                    <p className="text-[10px] text-muted-foreground break-words">
+                    <MapPin className="h-3 w-3 text-muted-foreground mt-0.5 shrink-0" />
+                    <p className="text-xs text-muted-foreground break-words">
                       {location.address || 'Loading...'}
                     </p>
                   </div>
-                  <div className="flex items-center justify-between mt-1.5 text-[10px] text-muted-foreground">
+                  <div className="flex items-center justify-between mt-1.5 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Clock className="h-2.5 w-2.5" />
                       {getTimeAgo(location.timestamp)}
@@ -224,13 +212,13 @@ export function LocationTracker() {
       {/* Location display */}
       <button
         onClick={openMapLink}
-        className="w-full text-left border border-terminal-border bg-terminal-surface-2 p-3 hover:border-terminal-green-dim transition-colors"
+        className="w-full text-left rounded-md border border-border bg-background p-3 hover:border-border-strong transition-colors"
       >
         {/* Map Preview */}
-        <div className="aspect-video mb-3 overflow-hidden bg-terminal-surface-2 relative">
+        <div className="aspect-video mb-3 overflow-hidden rounded-sm bg-muted relative">
           <iframe
             src={`https://www.openstreetmap.org/export/embed.html?bbox=${locationData.location_data.longitude - 0.005},${locationData.location_data.latitude - 0.004},${locationData.location_data.longitude + 0.005},${locationData.location_data.latitude + 0.004}&layer=mapnik&marker=${locationData.location_data.latitude},${locationData.location_data.longitude}`}
-            style={{ border: 0, width: '100%', height: '100%', pointerEvents: 'none', filter: 'hue-rotate(90deg) saturate(0.3) brightness(0.7)' }}
+            style={{ border: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
             title="Location Map"
           />
         </div>
@@ -242,12 +230,12 @@ export function LocationTracker() {
           </div>
 
           {locationData.address && (
-            <p className="text-[10px] text-muted-foreground pl-[18px] break-words">
+            <p className="text-xs text-muted-foreground pl-[18px] break-words">
               {locationData.address}
             </p>
           )}
 
-          <div className="flex items-center gap-3 pl-[18px] text-[10px] text-muted-foreground">
+          <div className="flex items-center gap-3 pl-[18px] text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
               <Clock className="h-2.5 w-2.5" />
               {getTimeAgo(locationData.timestamp)}
@@ -266,10 +254,10 @@ export function LocationTracker() {
           e.preventDefault();
           handleShowHistory();
         }}
-        className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 text-[10px] border border-terminal-border text-muted-foreground hover:text-terminal-green hover:border-terminal-green-dim transition-colors"
+        className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs rounded-md border border-border bg-background text-muted-foreground hover:text-foreground hover:border-border-strong transition-colors"
       >
         <History className="h-3 w-3" />
-        ./history
+        History
       </button>
     </div>
   );
