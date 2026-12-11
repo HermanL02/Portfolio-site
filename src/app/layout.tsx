@@ -18,10 +18,10 @@ export const metadata: Metadata = {
   // preview card entirely.
   metadataBase: new URL("https://www.hermanyiqunliang.com"),
   title: {
-    default: "Herman Liang — Platform Engineer @ Suitely",
+    default: "Herman Liang — Software Engineer @ Suitely",
     template: "%s — Herman Liang",
   },
-  description: "Herman Liang, Platform Engineer at Suitely. Integrations, APIs, TypeScript/Node and GKE in hospitality tech.",
+  description: "Herman Liang, Software Engineer at Suitely. Integrations, APIs, TypeScript/Node and GKE in hospitality tech.",
   icons: {
     icon: [
       {
