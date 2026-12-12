@@ -169,7 +169,7 @@ export function LocationTracker() {
           {isLoadingHistory ? (
             <span className="text-xs text-muted-foreground">Loading…</span>
           ) : (
-            <div className="thin-scroll space-y-2 max-h-[400px] overflow-y-auto">
+            <div className="thin-scroll space-y-2 max-h-[min(400px,40vh)] overflow-y-auto">
               {locationHistory.map((location) => (
                 <button
                   key={location._id}
@@ -208,14 +208,19 @@ export function LocationTracker() {
   }
 
   return (
-    <div className="space-y-2">
-      {/* Location display */}
+    // One card: the map and address open the map, and the footer row carries
+    // the timestamp, battery and History. Keeping it compact (short map, two
+    // address lines, no separate History button) lets the whole sidebar fit a
+    // laptop viewport without scrolling.
+    <div className="rounded-md border border-border bg-background p-3">
       <button
         onClick={openMapLink}
-        className="w-full text-left rounded-md border border-border bg-background p-3 hover:border-border-strong transition-colors"
+        className="block w-full text-left"
+        title={locationData.address}
       >
-        {/* Map Preview */}
-        <div className="aspect-video mb-3 overflow-hidden rounded-sm bg-muted relative">
+        {/* Map preview: dropped on short viewports, where it would push the
+            contact links below the fold. */}
+        <div className="relative mb-2.5 h-24 overflow-hidden rounded-sm bg-muted [@media(max-height:800px)]:hidden">
           <iframe
             src={`https://www.openstreetmap.org/export/embed.html?bbox=${locationData.location_data.longitude - 0.005},${locationData.location_data.latitude - 0.004},${locationData.location_data.longitude + 0.005},${locationData.location_data.latitude + 0.004}&layer=mapnik&marker=${locationData.location_data.latitude},${locationData.location_data.longitude}`}
             style={{ border: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
@@ -223,42 +228,35 @@ export function LocationTracker() {
           />
         </div>
 
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <MapPin className="h-3 w-3" />
-            <span>{locationData.name}</span>
-          </div>
-
-          {locationData.address && (
-            <p className="text-xs text-muted-foreground pl-[18px] break-words">
-              {locationData.address}
-            </p>
-          )}
-
-          <div className="flex items-center gap-3 pl-[18px] text-xs text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <Clock className="h-2.5 w-2.5" />
-              {getTimeAgo(locationData.timestamp)}
-            </span>
-            <span className="flex items-center gap-1">
-              {getBatteryIcon(locationData.battery_level)}
-              {Math.round(locationData.battery_level * 100)}%
-            </span>
-          </div>
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <MapPin className="h-3 w-3 shrink-0" />
+          <span className="truncate">{locationData.name}</span>
         </div>
+
+        {locationData.address && (
+          <p className="mt-1 line-clamp-2 break-words pl-[18px] text-xs text-muted-foreground">
+            {locationData.address}
+          </p>
+        )}
       </button>
 
-      {/* History button */}
-      <button
-        onClick={(e) => {
-          e.preventDefault();
-          handleShowHistory();
-        }}
-        className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs rounded-md border border-border bg-background text-muted-foreground hover:text-foreground hover:border-border-strong transition-colors"
-      >
-        <History className="h-3 w-3" />
-        History
-      </button>
+      <div className="mt-1.5 flex items-center gap-3 pl-[18px] text-xs text-muted-foreground">
+        <span className="flex items-center gap-1">
+          <Clock className="h-2.5 w-2.5" />
+          {getTimeAgo(locationData.timestamp)}
+        </span>
+        <span className="flex items-center gap-1">
+          {getBatteryIcon(locationData.battery_level)}
+          {Math.round(locationData.battery_level * 100)}%
+        </span>
+        <button
+          onClick={handleShowHistory}
+          className="ml-auto flex items-center gap-1 transition-colors hover:text-foreground"
+        >
+          <History className="h-3 w-3" />
+          History
+        </button>
+      </div>
     </div>
   );
 }

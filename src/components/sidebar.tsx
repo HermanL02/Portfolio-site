@@ -14,8 +14,8 @@ export function Sidebar({ data }: SidebarProps) {
   return (
     // min-h-full, not h-full: the panel must grow with its content. A fixed
     // height let tall content spill past the panel when the sidebar scrolled.
-    <div className="flex min-h-full flex-col p-8 lg:p-10">
-      <div className="flex flex-1 flex-col justify-center gap-8">
+    <div className="flex min-h-full flex-col p-8 lg:px-10 lg:py-8">
+      <div className="flex flex-1 flex-col justify-center gap-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             {data.title}
@@ -63,7 +63,7 @@ export function Sidebar({ data }: SidebarProps) {
         <CalendlyButton />
       </div>
 
-      <p className="mt-10 text-xs text-muted-foreground">
+      <p className="mt-6 text-xs text-muted-foreground">
         &copy; {new Date().getFullYear()} {data.title}
       </p>
     </div>
